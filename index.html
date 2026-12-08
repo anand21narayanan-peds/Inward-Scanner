@@ -4,7 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>IRN Dispatch Log</title>
-<meta name="theme-color" content="#00a86b">
+<meta name="theme-color" content="#D3E5F5">
+<meta name="color-scheme" content="only light">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IRN Log">
@@ -17,38 +18,37 @@
    PICTURE: the scan card itself, the first thing on screen
    COLOUR+TYPE: white, emerald, pale pink, black; Schibsted Grotesk
    LAYOUT: one 560px column, label blocks stacked, big thumb targets */
-:root{color-scheme:light dark;--bg:light-dark(#fff,#04140d);--ink:light-dark(#0b0b0b,#e9f6ef);--mut:light-dark(#56615b,#94aa9e);--em:light-dark(#00a86b,#22c483);--ont:light-dark(#fff,#04140d);--emt:light-dark(#00704a,#7ff0bd);--pk:light-dark(#ffd6e0,#35202a);--card:light-dark(#f2f6f4,#0a2018);--soft:light-dark(#d9e1dc,#1d3b2e);--red:light-dark(#c4142c,#ff7686);--ambbg:light-dark(#fff0cf,#33260a)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:only light;--bg:#FBFCFE;--ink:#243244;--mut:#5D6878;--line:#C3CFDC;--lineS:#90A2B6;--btn:#2E4C6D;--main:#D3E5F5;--mainT:#1F4669;--okbg:#D3EDDD;--okT:#22573A;--nobg:#F7CACA;--noT:#8A2424;--pk:#FADEE4;--card:#EAF1F8;--soft:#E3E9F0;--red:#B3261E;--ambbg:#FFF1D2;--emt:#2E4C6D;--focus:#5B8DB8}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 [hidden]{display:none!important}
 .wrap{max-width:560px;margin:0 auto;padding:0 16px}
 .muted{color:var(--mut)}
-:focus-visible{outline:3px solid var(--em);outline-offset:2px}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <style>
-.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:2px solid var(--ink)}
+.top{position:sticky;top:0;z-index:10;background:var(--bg);border-bottom:2px solid var(--line)}
 .brand{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:12px 0 6px;flex-wrap:wrap}
 .brand b{font-size:20px;font-weight:800}
 .mode{font-size:13px;color:var(--mut);font-weight:600}
-.tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding-bottom:10px}
-.tabs a{display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid var(--ink);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
-.tabs a.on{background:var(--ink);color:var(--bg)}
+.tabs{display:flex;gap:6px;padding-bottom:10px}
+.tabs a{flex:1 1 auto;white-space:nowrap;padding:0 8px;font-size:clamp(13px,3.8vw,16px);display:flex;align-items:center;justify-content:center;min-height:44px;border:2px solid var(--lineS);border-radius:10px;color:var(--ink);text-decoration:none;font-weight:700}
+.tabs a.on{background:var(--btn);color:#fff;border-color:var(--btn)}
 </style>
 <header class="top"><div class="wrap">
   <div class="brand"><b>IRN Dispatch Log</b><span id="mode" class="mode">Opening storage…</span></div>
-  <nav class="tabs"><a href="#scan" data-v="scan">Scan</a><a href="#log" data-v="log">Log</a><a href="#setup" data-v="setup">Setup</a></nav>
+  <nav class="tabs"><a href="#scan" data-v="scan">Scan</a><a href="#log" data-v="log">Invoice book</a><a href="#pod" data-v="pod">POD book</a><a href="#setup" data-v="setup">Settings</a></nav>
 </div></header>
 
 <style>
-.box{border:2px solid var(--ink);border-radius:14px;overflow:hidden;margin:16px 0;background:var(--bg)}
-.blk{padding:16px;border-top:2px solid var(--ink)}.blk:first-child{border-top:0}
-.em,.ok{background:var(--em);color:var(--ont)}
-.bad{background:var(--red);color:var(--ont)}
+.box{border:2px solid var(--line);border-radius:14px;overflow:hidden;margin:16px 0;background:var(--bg)}
+.blk{padding:16px;border-top:2px solid var(--line)}.blk:first-child{border-top:0}
+.em{background:var(--main);color:var(--mainT)}.ok{background:var(--okbg);color:var(--okT)}
+.bad{background:var(--nobg);color:var(--noT)}
 .warn{background:var(--ambbg)}
 .pk{background:var(--pk)}
 h2{font-size:22px;line-height:1.15;margin:0 0 4px;font-weight:800;text-wrap:balance}
@@ -57,17 +57,17 @@ p{margin:4px 0}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
 .hero svg{width:64px;height:64px}
 .hero .full{grid-column:1/-1}
-.btn{min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
-.btn.pri{background:var(--ink);color:var(--bg)}
+.btn{min-height:48px;padding:0 18px;border-radius:10px;border:2px solid var(--lineS);background:var(--bg);color:var(--ink);font-weight:700;cursor:pointer}
+.btn.pri{background:var(--btn);color:#fff;border-color:var(--btn)}
 .btn.big{width:100%;min-height:58px;font-size:18px}
-.em .btn.big{background:var(--ink);color:var(--bg);margin-top:12px}
-.lnk.onem{color:var(--ont);display:block;margin:6px auto 0}.em .note{margin-top:6px;opacity:.9}
+.em .btn.big{background:var(--btn);color:#fff;border-color:var(--btn);margin-top:12px}
+.lnk.onem{color:var(--mainT);display:block;margin:6px auto 0}.em .note{margin-top:6px;opacity:.9}
 .btn.ghost{background:transparent;border-color:currentColor;color:inherit;width:100%;margin-top:8px}
 .btn:disabled{opacity:.55}
 .lnk{background:none;border:0;text-decoration:underline;text-underline-offset:3px;font-weight:700;min-height:44px;padding:0 2px;cursor:pointer;color:var(--emt)}
 .alt{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin-top:8px}
 .alt button{min-height:46px;border:2px solid currentColor;border-radius:10px;background:transparent;color:inherit;font-weight:700;cursor:pointer}
-input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-size:16px}
+input,select,textarea{width:100%;min-height:48px;padding:10px 12px;border:2px solid var(--lineS);border-radius:10px;background:var(--bg);font-size:16px}
 textarea{min-height:96px;margin-bottom:10px}
 .lab{display:block;font-size:13px;color:var(--mut);font-weight:700;margin-bottom:4px}
 .pk .lab,.warn .lab{color:var(--ink)}
@@ -78,21 +78,21 @@ textarea{min-height:96px;margin-bottom:10px}
 .val b{font-size:clamp(28px,8vw,38px);font-weight:800;white-space:nowrap}
 .mono{font-variant-numeric:tabular-nums;letter-spacing:.03em}
 .grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:14px 0}
-.badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--ink);color:var(--bg);margin:8px 6px 0 0}
+.badge{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--main);color:var(--mainT);margin:8px 6px 0 0}
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.seg button,.chips button{min-height:48px;border:2px solid var(--ink);border-radius:10px;background:var(--bg);font-weight:700;cursor:pointer}
-.seg button.on,.chips button.on{background:var(--ink);color:var(--bg)}
+.seg button,.chips button{min-height:48px;border:2px solid var(--lineS);border-radius:10px;background:var(--bg);font-weight:700;cursor:pointer}
+.seg button.on,.chips button.on{background:var(--btn);color:#fff;border-color:var(--btn)}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
 .chips button{padding:0 16px}
 .ac{position:relative}
-.sugg{position:absolute;left:0;right:0;top:calc(100% - 2px);z-index:5;background:var(--bg);border:2px solid var(--ink);border-radius:0 0 10px 10px;overflow:hidden}
+.sugg{position:absolute;left:0;right:0;top:calc(100% - 2px);z-index:5;background:var(--bg);border:2px solid var(--lineS);border-radius:0 0 10px 10px;overflow:hidden}
 .sugg button{display:block;width:100%;text-align:left;min-height:46px;padding:0 12px;border:0;border-top:1px solid var(--soft);background:none;cursor:pointer}
 .sugg button:first-child{border-top:0}.sugg b{font-weight:800}
-.tog{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;margin-top:8px;border:2px dashed var(--ink);border-radius:10px;font-weight:700;cursor:pointer}
-.tog input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--ink)}
+.tog{display:flex;align-items:center;gap:10px;min-height:50px;padding:6px 12px;margin-top:8px;border:2px dashed var(--lineS);border-radius:10px;font-weight:700;cursor:pointer}
+.tog input{width:24px;height:24px;min-height:0;flex:none;accent-color:var(--btn)}
 .note{font-size:13px;margin-top:4px}
 .err{color:var(--red);font-weight:700}
-.pk .err{color:light-dark(#a3001a,#ff9aa6)}
+.pk .err{color:#9E1B1B}
 .acts{display:grid;gap:8px}
 .stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:16px 0}
 .stats.two{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -106,19 +106,35 @@ textarea{min-height:96px;margin-bottom:10px}
 <main class="wrap">
   <section id="v-scan"><p class="muted">Opening storage…</p></section>
   <section id="v-log" hidden></section>
+  <section id="v-pod" hidden></section>
   <section id="v-setup" hidden></section>
 </main>
 
 <style>
 .logbar{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:16px}
-.ent{border:2px solid var(--ink);border-radius:12px;padding:12px 14px;margin:10px 0}
+.ent{border:2px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
 .ent.pend{background:var(--pk)}
+.pv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:16px}
+.pv button,.seg3 button{min-height:46px;border:2px solid var(--lineS);border-radius:10px;background:var(--bg);font-weight:700;cursor:pointer;padding:0 6px}
+.pv button.on,.seg3 button.on{background:var(--btn);color:#fff;border-color:var(--btn)}
+.seg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pres,.psel{display:grid;gap:6px;margin-top:8px}
+.pr{display:block;width:100%;text-align:left;padding:10px 12px;border:2px solid var(--lineS);border-radius:10px;background:var(--bg);cursor:pointer;min-height:48px;overflow-wrap:anywhere}
+.pr span,.sel span,.orow span{display:block;font-size:13px;color:var(--mut)}
+.pr.dis{opacity:.5;cursor:default}
+#pRes .lnk{display:block;margin:2px auto 0}.pr span b{color:var(--ink)}
+.sel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;background:var(--bg);border:2px solid var(--btn);border-radius:10px;padding:8px 8px 8px 12px;overflow-wrap:anywhere}
+.sel button{width:44px;height:44px;border:0;background:var(--btn);color:#fff;border-color:var(--btn);border-radius:8px;font-size:22px;cursor:pointer}
+.ent.noinv{background:var(--ambbg)}
+.dh{font-size:15px;margin:18px 0 6px}
+.orow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;border:2px solid var(--line);border-radius:12px;padding:10px 12px;margin:6px 0;overflow-wrap:anywhere}
+.orow .btn{min-height:44px;padding:0 12px}
 .eh{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
 .eh b{font-size:17px;overflow-wrap:anywhere}.eh .amt{font-weight:800;white-space:nowrap}
 .el{font-size:14px;color:var(--mut)}.pend .el{color:var(--ink)}
 .ef{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;margin-top:8px}
-.pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;border:2px solid var(--ink)}
-.pill.y{background:var(--em);color:var(--ont);border-color:var(--em)}
+.pill{font-size:13px;font-weight:800;padding:3px 10px;border-radius:999px;border:2px solid var(--lineS)}
+.pill.y{background:var(--okbg);color:var(--okT);border-color:var(--okbg)}
 .mk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
 .del{background:none;border:0;color:var(--red);font-weight:700;min-height:40px;padding:0;cursor:pointer;font-size:14px}
 .empty{padding:28px 0;text-align:center;color:var(--mut)}
@@ -129,7 +145,7 @@ textarea{min-height:96px;margin-bottom:10px}
 .li small{grid-column:1/-1;margin-top:-4px;color:var(--mut);font-size:13px}
 .sc{max-height:420px;overflow:auto}
 .copybox{margin-top:10px}
-.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:700;z-index:40;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--btn);color:#fff;border-color:var(--btn);padding:12px 18px;border-radius:12px;font-weight:700;z-index:40;max-width:92vw;text-align:center}
 .live{position:fixed;inset:0;background:#000;z-index:30;display:flex;align-items:center;justify-content:center}
 .live video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .frame{position:relative;width:72vmin;height:72vmin;border:3px solid #fff;border-radius:16px;box-shadow:0 0 0 100vmax rgba(0,0,0,.45)}
@@ -719,7 +735,7 @@ function renderScan(){
 function renderCard(){
   const c=S.cur,ok=c.status==='ok',v=$('#v-scan');
   const head=c.status==='blocked'?`<div class="blk bad"><h2>✗ Not our invoice: entry blocked</h2><p>Buyer GSTIN on this bill: <b class="mono">${esc(c.buyerGstin||'none')}</b><br>Our GSTIN: <b class="mono">${esc(S.settings.gstin)}</b></p></div>`
-    :c.status==='dup'?`<div class="blk warn"><h2>Already logged on ${esc(fmtDay(c.dupDay))}</h2><p>To redo it, delete the old entry in the Log first, then scan again.</p></div>`
+    :c.status==='dup'?`<div class="blk warn"><h2>Already logged on ${esc(fmtDay(c.dupDay))}</h2><p>To redo it, delete the old entry in the Invoice book first, then scan again.</p></div>`
     :c.src==='manual'?`<div class="blk warn"><h2>Manual entry: no QR</h2><p>Buyer GSTIN could not be verified.</p></div>`
     :`<div class="blk ok"><h2>✓ Buyer GSTIN matches</h2><p class="mono">${esc(c.buyerGstin)}</p></div>`;
   const badges=[c.src==='sample'?'Sample data':'',TYPES[c.docType]??c.docType,c.itemCnt?c.itemCnt+' items':''].filter(Boolean).map(b=>`<span class="badge">${esc(b)}</span>`).join('');
@@ -731,7 +747,7 @@ function renderCard(){
   const L=S.last,staff=S.settings.staff;
   v.innerHTML=`<div class="box">${head}${det}<div class="blk pk">
     <div class="pair f2"><label><span class="lab">Serial no. (today)</span><input id="serial" type="number" inputmode="numeric" min="1" step="1" value="${nextSerial()}"></label><label><span class="lab">GRN no.</span><input id="grn" autocomplete="off" value="${esc(nextGrn())}" placeholder="${S.settings.lastGrn?'GRN no.':'Enter first GRN'}"></label></div>
-    <div class="f2"><span class="lab">Courier</span><div class="ac"><input id="cour" autocomplete="off" autocapitalize="words" placeholder="Start typing the courier name"><div id="sugg" class="sugg" hidden></div></div></div>
+    <div class="f2"><span class="lab">Courier</span><div class="ac"><input id="cour" data-ac="courier" autocomplete="off" autocapitalize="words" placeholder="Start typing the courier name"><div id="sugg" class="sugg" hidden></div></div></div>
     <div class="f2"><div class="pair"><label><span class="lab">Number of boxes</span><input id="boxes" type="number" inputmode="numeric" min="1" step="1" placeholder="Boxes"></label><label><span class="lab">Courier no. last 4</span><input id="docket" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="Optional"></label></div>
       <label class="tog"><input type="checkbox" id="same" ${L?'':'disabled'}> Invoice belongs to the box of the previous invoice</label>
       <p class="note">${L?`Previous: ${esc(L.supplier)} · ${esc(L.docNo)} · ${esc(L.courier)}`:'No earlier invoice logged today.'}</p></div>
@@ -786,11 +802,11 @@ async function save(){
 }
 
 /* ---- courier suggestions ---- */
-function suggest(){
-  const inp=$('#cour'),box=$('#sugg');if(!inp||!box)return;
+function suggest(inp){
+  inp=inp||$('#cour');const box=inp&&inp.parentNode.querySelector('.sugg');if(!box)return;
   const v=inp.value.trim().toLowerCase();
   if(!v){box.hidden=true;return}
-  const list=Object.values(S.couriers);
+  const list=inp.dataset.ac==='company'?companyList():Object.values(S.couriers);
   const m=list.filter(c=>c.name.toLowerCase().startsWith(v)).sort((a,b)=>b.n-a.n).concat(list.filter(c=>!c.name.toLowerCase().startsWith(v)&&c.name.toLowerCase().includes(v)).sort((a,b)=>b.n-a.n)).slice(0,6);
   if(!m.length||(m.length===1&&m[0].name.toLowerCase()===v)){box.hidden=true;return}
   box.innerHTML=m.map(c=>{const n=c.name,i=n.toLowerCase().indexOf(v);return`<button type="button" data-pick="${esc(n)}">${esc(n.slice(0,i))}<b>${esc(n.slice(i,i+v.length))}</b>${esc(n.slice(i+v.length))}</button>`}).join('');
@@ -801,8 +817,8 @@ function suggest(){
 /* ---- exports: one table shared by CSV, Excel and PDF ---- */
 function tableFor(all){
   const gm=groups(all),byKey=Object.fromEntries(all.map(e=>[e.key,e]));
-  const H=['Logged date','Serial no','GRN no','Time','Supplier','Supplier GSTIN','Invoice no','Invoice date','Type','Invoice value (incl GST)','Courier','Courier no (last 4)','Boxes','Box set','Same box as invoice','Bill checked','Signed off by','Checked later by','Source','IRN'];
-  const rows=all.map(e=>[fmtDay(e.day),e.serial??'',e.grn||'',fmtTime(e.savedAt),e.supplier,e.sellerGstin,e.docNo,fmtDoc(e.docDate),e.docType==='INV'||!e.docType?'Invoice':(TYPES[e.docType]||e.docType),+e.value||0,e.courier,e.docket||'',e.boxes??'',gm[e.boxGroup||e.key],e.sameBoxAs?(byKey[e.sameBoxAs]?.docNo||''):'',e.billChecked==='yes'?'Yes':'To be checked',e.signedBy,e.checkedBy||'',e.src==='qr'?'QR':e.src,e.irn]);
+  const H=['Logged date','Serial no','GRN no','Time','Supplier','Supplier GSTIN','Invoice no','Invoice date','Type','Invoice value (incl GST)','Courier','Courier no (last 4)','Boxes','Box set','Same box as invoice','Bill checked','Signed off by','Checked later by','Source'];
+  const rows=all.map(e=>[fmtDay(e.day),e.serial??'',e.grn||'',fmtTime(e.savedAt),e.supplier,e.sellerGstin,e.docNo,fmtDoc(e.docDate),e.docType==='INV'||!e.docType?'Invoice':(TYPES[e.docType]||e.docType),+e.value||0,e.courier,e.docket||'',e.boxes??'',gm[e.boxGroup||e.key],e.sameBoxAs?(byKey[e.sameBoxAs]?.docNo||''):'',e.billChecked==='yes'?'Yes':'To be checked',e.signedBy,e.checkedBy||'',e.src==='qr'?'QR':e.src]);
   return{H,rows,VAL:9};
 }
 function csvFor(all){
@@ -829,16 +845,15 @@ function zipBlob(files,type){
   e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,size,true);e.setUint32(16,off,true);
   return new Blob([...parts,...cd,new Uint8Array(e.buffer)],{type});
 }
-function xlsxFor(sheetName,all){
-  const{H,rows,VAL}=tableFor(all);
+function xlsxFor(sheetName,all){const t=tableFor(all);return xlsxSheet(sheetName,t.H,t.rows,[t.VAL],[12,7,14,7,28,17,18,12,10,14,18,9,7,7,16,13,14,14,8])}
+function xlsxSheet(sheetName,H,rows,NUM,W){
   const x=s=>String(s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const col=i=>{let s='';i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
   const cell=(v,r,c,st)=>{const ref=col(c)+r;if(v===''||v==null)return'';if(typeof v==='number')return`<c r="${ref}" s="${st}"><v>${v}</v></c>`;return`<c r="${ref}" s="${st}" t="inlineStr"><is><t xml:space="preserve">${x(v)}</t></is></c>`};
-  const W=[12,7,14,7,28,17,18,12,10,14,18,9,7,7,16,13,14,14,8,66];
-  const data=[`<row r="1">${H.map((h,c)=>cell(h,1,c,1)).join('')}</row>`].concat(rows.map((r,i)=>`<row r="${i+2}">${r.map((v,c)=>cell(v,i+2,c,c===VAL?2:0)).join('')}</row>`));
+  const data=[`<row r="1">${H.map((h,c)=>cell(h,1,c,1)).join('')}</row>`].concat(rows.map((r,i)=>`<row r="${i+2}">${r.map((v,c)=>cell(v,i+2,c,NUM.includes(c)?2:0)).join('')}</row>`));
   const NS='xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"',RNS='xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
   const sheet=`${X}<worksheet ${NS} ${RNS}><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${W.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${data.join('')}</sheetData></worksheet>`;
-  const styles=`${X}<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD3F2E4"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
+  const styles=`${X}<styleSheet ${NS}><numFmts count="1"><numFmt numFmtId="164" formatCode="#,##0.00"/></numFmts><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFD3E5F5"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="3"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`;
   const name=x(sheetName.replace(/[\\\/?*\[\]:]/g,'-').slice(0,31));
   return zipBlob([
     {name:'[Content_Types].xml',data:`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`},
@@ -863,7 +878,7 @@ function pdfFor(d,all){
   doc.text(`${all.length} invoices   |   ${bx} boxes   |   Total value Rs ${money(sum)}   |   ${pend} to be checked   |   Our GSTIN ${S.settings.gstin}`,14,21.5);
   const head=[['#','GRN','Time','Supplier','Invoice no.','Inv. date','Value (Rs)','Courier','Cour. no.','Boxes','Checked','Signed by']];
   const body=all.map(e=>[e.serial??'',e.grn||'',fmtTime(e.savedAt),e.supplier,e.docNo+(e.docType&&e.docType!=='INV'?' ('+(TYPES[e.docType]||e.docType)+')':''),fmtDoc(e.docDate),money(e.value),e.courier,e.docket||'',e.sameBoxAs?'Same as '+(byKey[e.sameBoxAs]?.serial?'#'+byKey[e.sameBoxAs].serial:'prev.'):String(e.boxes??'')+' (set '+gm[e.boxGroup||e.key]+')',e.billChecked==='yes'?'Yes'+(e.checkedBy?' - '+e.checkedBy:''):'To check',e.signedBy].map(ascii));
-  const opts={head,body,startY:26,theme:'grid',styles:{fontSize:8.5,cellPadding:1.6,lineColor:[200,210,205],lineWidth:.2,textColor:20,overflow:'linebreak'},headStyles:{fillColor:[0,168,107],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[245,250,247]},
+  const opts={head,body,startY:26,theme:'grid',styles:{fontSize:8.5,cellPadding:1.6,lineColor:[205,215,226],lineWidth:.2,textColor:20,overflow:'linebreak'},headStyles:{fillColor:[46,76,109],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[243,247,252]},
     columnStyles:{0:{halign:'center',cellWidth:9},2:{cellWidth:12},3:{cellWidth:52},5:{cellWidth:20},6:{halign:'right',cellWidth:24},8:{halign:'center',cellWidth:15},9:{cellWidth:24}},
     didParseCell:h=>{if(h.section==='body'&&h.column.index===10&&String(h.cell.raw).startsWith('To check')){h.cell.styles.textColor=[196,20,44];h.cell.styles.fontStyle='bold'}},
     didDrawPage:()=>{doc.setFontSize(8);doc.setTextColor(120);doc.text('IRN Dispatch Log  |  Page '+doc.getNumberOfPages()+'  |  Printed '+fmtDay(today())+' '+fmtTime(Date.now()),14,doc.internal.pageSize.getHeight()-7)}};
@@ -897,7 +912,7 @@ async function renderLog(){
     <button class="del" data-a="del" data-k="${e.key}">${S.delArm===e.key?'Tap again to delete':'Delete entry'}</button></article>`};
   v.innerHTML=`<div class="logbar"><label><span class="lab">Day</span><input type="date" id="logDay" value="${d}" max="${today()}"></label>
     <div class="seg"><button data-lf="all" class="${S.logFilter==='all'?'on':''}">All (${all.length})</button><button data-lf="pend" class="${S.logFilter==='pend'?'on':''}">To be checked (${pend})</button></div></div>
-    <div class="stats"><div><b>${all.length}</b><span>invoices</span></div><div><b>${bx}</b><span>boxes</span></div><div><b>${inr(sum)}</b><span>total value</span></div></div>
+    <div class="stats"><div><b>${all.length}</b><span>invoices</span></div><div><b>${bx}</b><span>boxes</span></div><div><b>₹${Math.round(sum).toLocaleString('en-IN')}</b><span>total value</span></div></div>
     ${list.length?list.map(card).join(''):`<p class="empty">${S.logFilter==='pend'&&all.length?'Every bill for this day is checked.':'No invoices logged on '+esc(fmtDay(d))+'.'}</p>`}
     ${all.length?`<div class="dl"><span class="lab">Download this day</span><div class="dlr"><button class="btn pri" data-a="xlsx">Excel</button><button class="btn pri" data-a="pdf">PDF</button><button class="btn" data-a="csv">CSV</button></div><button class="btn ghost" data-a="csvCopy">Copy as text</button></div><div id="copyHere"></div>`:''}`;
 }
@@ -992,16 +1007,16 @@ const A={
 };
 document.addEventListener('click',ev=>{
   const t=ev.target;
-  const p=t.closest('[data-pick]');if(p){$('#cour').value=p.dataset.pick;$('#sugg').hidden=true;$('#boxes').focus();return}
+  const p=t.closest('[data-pick]');if(p){const ac=p.closest('.ac'),inp=ac.querySelector('input');inp.value=p.dataset.pick;ac.querySelector('.sugg').hidden=true;if(inp.id==='cour')$('#boxes').focus();return}
   const c=t.closest('#chk [data-c]');if(c){S.form.chk=c.dataset.c;c.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===c));return}
   const s=t.closest('[data-s]');if(s){const n=S.settings.staff[+s.dataset.s];S.form.staff=S.form.staff===n?null:n;s.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===s&&S.form.staff===n));const ns=$('#newStaff');if(ns&&S.form.staff)ns.value='';return}
   const lf=t.closest('[data-lf]');if(lf){S.logFilter=lf.dataset.lf;renderLog();return}
   const a=t.closest('[data-a]');if(a&&A[a.dataset.a]){ev.preventDefault();A[a.dataset.a](a)}
-  if(!t.closest('.ac')){const sg=$('#sugg');if(sg)sg.hidden=true}
+  if(!t.closest('.ac'))document.querySelectorAll('.sugg').forEach(x=>x.hidden=true)
 });
 document.addEventListener('input',ev=>{
   const id=ev.target.id;
-  if(id==='cour')suggest();
+  if(ev.target.dataset&&ev.target.dataset.ac)suggest(ev.target);
   else if(id==='newStaff'&&ev.target.value){S.form.staff=null;document.querySelectorAll('[data-s]').forEach(x=>x.classList.remove('on'))}
   else if(id==='supQ'){S.supQ=ev.target.value;const pos=ev.target.selectionStart;renderSetup();const n=$('#supQ');n.focus();n.setSelectionRange(pos,pos)}
 });
@@ -1010,7 +1025,7 @@ document.addEventListener('change',ev=>{
   if(id==='same'){const on=ev.target.checked,b=$('#boxes'),c=$('#cour'),k=$('#docket');b.disabled=on;c.disabled=on;k.disabled=on;if(on){b.value='';c.value=S.last?S.last.courier:'';k.value=S.last&&S.last.docket||'';$('#sugg').hidden=true}else{c.value='';k.value=''}}
   else if(id==='logDay'&&ev.target.value){S.logDay=ev.target.value;S.delArm='';renderLog()}
 });
-document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.id==='cour'){const f=$('#sugg button');if(f&&!$('#sugg').hidden){ev.preventDefault();f.click()}}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Enter'&&ev.target.dataset&&ev.target.dataset.ac){const box=ev.target.parentNode.querySelector('.sugg'),f=box&&box.querySelector('button');if(f&&!box.hidden){ev.preventDefault();f.click()}}});
 const onPic=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;S.busy='Reading QR…';renderScan();try{handleText(await decodeImage(f),'qr')}catch(e){S.busy='';S.scanErr=e.message;renderScan()}};
 $('#photo').addEventListener('change',onPic);$('#gallery').addEventListener('change',onPic);
 $('#restoreFile').addEventListener('change',async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;
@@ -1019,11 +1034,210 @@ $('#restoreFile').addEventListener('change',async ev=>{const f=ev.target.files[0
   catch(e){toast('Restore stopped: '+((e&&e.message)||'storage error'))}});
 $('#liveClose').addEventListener('click',stopLive);
 
+/* ---- POD book: second ledger of everything received. Links invoices by reference only; the invoice book is never written to. ---- */
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return ymd(d)};
+const parseDay=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+Object.assign(S,{podView:'add',podMode:'inv',podInvDay:daysAgo(1),podSel:[],podType:'',podBookDay:today(),podFilter:'all',podCache:{},pidx:{},parties:null,openFrom:daysAgo(7),openTo:today(),podArm:'',podTok:0,resTok:0});
+async function podDoc(d){if(!S.podCache[d])S.podCache[d]=(await store.get('pod-'+d))||{entries:{}};if(!S.podCache[d].entries)S.podCache[d].entries={};return S.podCache[d]}
+async function pidx(d){if(!S.pidx[d])S.pidx[d]=((await store.get('podidx-'+d))||{}).map||{};return S.pidx[d]}
+const podList=doc=>Object.values((doc&&doc.entries)||{}).sort((a,b)=>(a.savedAt||0)-(b.savedAt||0));
+async function nextPodSerial(){const L=podList(await podDoc(today())),last=L[L.length-1];return last&&+last.serial>0?+last.serial+1:L.length+1}
+function companyList(){const m={};for(const n of Object.values(S.suppliers))m[ck(n)]={name:n,n:1};for(const [k,p] of Object.entries(S.parties||{}))m[k]={name:p.name,n:(m[k]?m[k].n:0)+(p.n||1)};return Object.values(m)}
+const snap=(e,d)=>({key:e.key,day:d,docNo:e.docNo,docDate:e.docDate,grn:e.grn||'',supplier:e.supplier,courier:e.courier,docket:e.docket||'',boxes:e.boxes??null,value:e.value,serial:e.serial??null});
+async function bumpCourier(name){const k=ck(name);if(S.couriers[k])name=S.couriers[k].name;const co=S.couriers[k],cv={name,n:((co&&co.n)||0)+1};await store.put('couriers','map',k,cv);S.couriers[k]=cv;return name}
+
+async function renderPod(){
+  const v=$('#v-pod');if(!S.ready){v.innerHTML='<p class="muted">Opening storage…</p>';return}
+  const tok=++S.podTok;
+  if(S.parties===null)S.parties=((await store.get('parties'))||{}).map||{};
+  const tabs=`<div class="pv">${[['add','Add POD'],['book','POD book'],['open','Unmatched']].map(([k,l])=>`<button data-pv="${k}" class="${S.podView===k?'on':''}">${l}</button>`).join('')}</div>`;
+  let body='';
+  if(S.podView==='add')body=await podAddHtml();else if(S.podView==='book')body=await podBookHtml();else body=await podOpenHtml();
+  if(tok!==S.podTok||S.view!=='pod')return;
+  v.innerHTML=tabs+body;
+  if(S.podView==='add'&&S.podMode==='inv'){renderSel();podResults()}
+}
+
+async function podAddHtml(){
+  const serial=await nextPodSerial(),inv=S.podMode==='inv';
+  const head=`<div class="box"><div class="blk em"><h2>Add POD entry</h2><p>${inv?'Choose the invoice day, type the last 4 digits of each invoice, then enter the POD number.':'For returns, shortages and other items that came without an invoice.'}</p></div>
+    <div class="blk"><div class="seg"><button data-pm="inv" class="${inv?'on':''}">With invoice</button><button data-pm="noinv" class="${inv?'':'on'}">Without invoice</button></div></div>`;
+  const courierPod=(cid,pid,cv)=>`<div class="pair f2"><div><span class="lab">Courier</span><div class="ac"><input id="${cid}" data-ac="courier" autocomplete="off" autocapitalize="words" value="${esc(cv||'')}" placeholder="Courier"><div class="sugg" hidden></div></div></div><label><span class="lab">POD number</span><input id="${pid}" autocomplete="off" autocapitalize="characters" placeholder="POD no."></label></div>`;
+  if(inv)return head+`<div class="blk pk">
+    <div class="pair f2"><label><span class="lab">Serial no. (today)</span><input id="pSerial" type="number" inputmode="numeric" min="1" step="1" value="${serial}"></label><label><span class="lab">Invoice day</span><input id="pDay" type="date" value="${S.podInvDay}" max="${today()}"></label></div>
+    <div class="f2"><span class="lab">Invoice no. last 4 digits</span><input id="pQ" inputmode="numeric" autocomplete="off" placeholder="e.g. 0871"><div id="pRes" class="pres"></div></div>
+    <div class="f2"><span class="lab">Invoices in this POD</span><div id="pSel" class="psel"></div></div>
+    ${courierPod('pCour','pPod',S.podSel[0]&&S.podSel[0].courier)}
+    <p id="pErr" class="err" hidden></p><button class="btn pri big" data-a="podSave">Save POD entry</button></div></div>`;
+  return head+`<div class="blk pk">
+    <label class="f2"><span class="lab">Serial no. (today)</span><input id="pSerial" type="number" inputmode="numeric" min="1" step="1" value="${serial}"></label>
+    <div class="f2"><span class="lab">Company</span><div class="ac"><input id="nCo" data-ac="company" autocomplete="off" autocapitalize="words" placeholder="Company name"><div class="sugg" hidden></div></div></div>
+    <div class="f2"><span class="lab">Type</span><div class="seg3">${['Return','Shortage','Other'].map(t=>`<button data-nt="${t}" class="${S.podType===t?'on':''}">${t}</button>`).join('')}</div></div>
+    ${courierPod('nCour','nPod','')}
+    <p id="pErr" class="err" hidden></p><button class="btn pri big" data-a="podSaveNo">Save entry</button></div></div>`;
+}
+
+async function podResults(){
+  const box=$('#pRes');if(!box)return;
+  const d=S.podInvDay,q=($('#pQ').value||'').replace(/\D/g,''),tok=++S.resTok;
+  const load=async day=>{const [data,ix]=await Promise.all([dayData(day),pidx(day)]);return{day,all:entriesOf(data),ix}};
+  let base;try{base=await load(d)}catch(e){box.innerHTML='<p class="err">Could not load that day.</p>';return}
+  if(tok!==S.resTok||!$('#pRes'))return;
+  const sel=new Set(S.podSel.map(x=>x.key)),free=r=>!r.ix[r.e.key]&&!sel.has(r.e.key);
+  const row=(r,showDay)=>{const e=r.e,m=r.ix[e.key],s=sel.has(e.key),other=r.day!==d;
+    return`<button type="button" class="pr${m||s?' dis':''}" data-pk="${esc(e.key)}" data-pd="${r.day}" ${m||s?'disabled':''}><b>${esc(e.docNo)}</b> · ${esc(e.supplier)}<span>${showDay?(other?'<b>logged '+esc(fmtDay(r.day))+'</b>':'logged '+esc(fmtDay(r.day)))+' · ':''}${e.serial?'#'+esc(e.serial)+' · ':''}${esc(e.courier)}${e.docket?' ···'+esc(e.docket):''} · ${m?'already in POD '+esc(m.pod):s?'added':'GRN '+esc(e.grn||'—')}</span></button>`};
+  if(!q){
+    const rows=base.all.map(e=>({e,day:d,ix:base.ix})),open=rows.filter(r=>!r.ix[r.e.key]);
+    if(!rows.length){box.innerHTML=`<p class="note">No invoices logged on ${esc(fmtDay(d))}. Type the last 4 digits to search the 4 days before too.</p>`;return}
+    box.innerHTML=`<p class="note">${open.filter(free).length} of ${rows.length} invoices on ${esc(fmtDay(d))} not matched yet. Tap one, or type its last 4 digits.</p>`+(open.length?open.map(r=>row(r,false)).join(''):'<p class="note">Every invoice on this day is already matched.</p>');
+    return;
+  }
+  const hit=e=>String(e.docNo).replace(/\D/g,'').endsWith(q);
+  const here=base.all.filter(hit).map(e=>({e,day:d,ix:base.ix})),freeHere=here.filter(free);
+  const auto=!freeHere.length,wide=S.podWide||auto;
+  if(!wide&&q.length>=4&&freeHere.length===1){addInv(freeHere[0].e,d);$('#pQ').value='';toast('Added '+freeHere[0].e.docNo);return podResults()}
+  let rows=here.slice().sort((a,b)=>free(b)-free(a)),first=d;
+  if(wide)for(let i=1;i<=4;i++){
+    const dd=parseDay(d);dd.setDate(dd.getDate()-i);first=ymd(dd);
+    let r;try{r=await load(first)}catch(e){continue}
+    if(tok!==S.resTok||!$('#pRes'))return;
+    rows=rows.concat(r.all.filter(hit).map(e=>({e,day:r.day,ix:r.ix})).sort((a,b)=>free(b)-free(a)));
+  }
+  const note=wide?(auto?`No unmatched invoice on ${esc(fmtDay(d))} ends in ${esc(q)}. Showing the 4 days before, closest first.`:`Showing ${esc(fmtDay(d))} and the 4 days before, closest first.`):'';
+  box.innerHTML=(note?`<p class="note">${note}</p>`:'')+
+    (rows.length?rows.map(r=>row(r,wide)).join(''):`<p class="note">No invoice from ${esc(fmtDay(first))} to ${esc(fmtDay(d))} ends in ${esc(q)}.</p>`)+
+    (wide?'':`<button type="button" class="lnk" data-a="podWide">Search the 4 days before too</button>`);
+}
+function addInv(e,d){if(S.podSel.some(x=>x.key===e.key))return;S.podSel.push(snap(e,d));const c=$('#pCour');if(c&&!c.value)c.value=e.courier||'';renderSel()}
+function renderSel(){const b=$('#pSel');if(!b)return;
+  b.innerHTML=S.podSel.length?S.podSel.map((x,i)=>`<div class="sel"><div><b>${esc(x.docNo)}</b> · ${esc(x.supplier)}<span>${esc(fmtDoc(x.docDate))} · GRN ${esc(x.grn||'—')} · logged ${esc(fmtDay(x.day))}</span></div><button type="button" data-unsel="${i}" aria-label="Remove ${esc(x.docNo)}">×</button></div>`).join('')
+    :'<p class="note">None added yet.</p>'}
+
+async function podBookHtml(){
+  const d=S.podBookDay,all=podList(await podDoc(d));
+  const list=(S.podFilter==='inv'?all.filter(r=>r.kind==='inv'):S.podFilter==='noinv'?all.filter(r=>r.kind!=='inv'):all).slice().reverse();
+  const nInv=all.reduce((a,r)=>a+(r.invoices||[]).length,0),nNo=all.filter(r=>r.kind!=='inv').length;
+  const card=r=>`<article class="ent${r.kind==='inv'?'':' noinv'}"><div class="eh"><b>${r.serial?'#'+esc(r.serial)+' · ':''}${esc(r.company)}</b><span class="amt">${r.kind==='inv'?(r.invoices.length+(r.invoices.length==1?' invoice':' invoices')):esc(r.type)}</span></div>
+    <div class="el">POD <b>${esc(r.pod)}</b> · ${esc(r.courier)} · ${fmtTime(r.savedAt)}</div>
+    ${(r.invoices||[]).map(x=>`<div class="el">${esc(x.docNo)} · ${esc(fmtDoc(x.docDate))} · GRN ${esc(x.grn||'—')}</div>`).join('')}
+    <button class="del" data-a="podDel" data-k="${esc(r.id)}">${S.podArm===r.id?'Tap again to delete':'Delete entry'}</button></article>`;
+  return `<div class="logbar"><label><span class="lab">Day received</span><input type="date" id="pbDay" value="${d}" max="${today()}"></label>
+    <div class="seg3">${[['all','All ('+all.length+')'],['inv','With invoice'],['noinv','Without ('+nNo+')']].map(([k,l])=>`<button data-pf="${k}" class="${S.podFilter===k?'on':''}">${l}</button>`).join('')}</div></div>
+    <div class="stats two"><div><b>${all.length}</b><span>entries</span></div><div><b>${nInv}</b><span>invoices matched</span></div></div>
+    ${list.length?list.map(card).join(''):`<p class="empty">No POD entries on ${esc(fmtDay(d))}.</p>`}
+    ${all.length?`<div class="dl"><span class="lab">Download this day</span><div class="dlr"><button class="btn pri" data-a="podXlsx">Excel</button><button class="btn pri" data-a="podPdf">PDF</button><button class="btn" data-a="podCsv">CSV</button></div></div>`:''}`;
+}
+
+async function podOpenHtml(){
+  let from=S.openFrom,to=S.openTo;if(from>to)[from,to]=[to,from];
+  const groups=[];let total=0,n=0;
+  for(let d=parseDay(to);ymd(d)>=from&&n<62;d.setDate(d.getDate()-1),n++){
+    const day=ymd(d),[data,ix]=await Promise.all([dayData(day),pidx(day)]);
+    const open=entriesOf(data).filter(e=>!ix[e.key]);if(open.length){groups.push([day,open]);total+=open.length}
+  }
+  return `<div class="pair" style="margin-top:16px"><label><span class="lab">From</span><input type="date" id="oFrom" value="${from}" max="${today()}"></label><label><span class="lab">To</span><input type="date" id="oTo" value="${to}" max="${today()}"></label></div>
+    <div class="stats two"><div><b>${total}</b><span>invoices not matched</span></div><div><b>${groups.length}</b><span>days with gaps</span></div></div>
+    ${groups.length?groups.map(([day,open])=>`<h3 class="dh">${esc(fmtDay(day))} · ${open.length}</h3>`+open.map(e=>`<div class="orow"><div><b>${esc(e.docNo)}</b> · ${esc(e.supplier)}<span>${e.serial?'#'+esc(e.serial)+' · ':''}${esc(e.courier)}${e.docket?' ···'+esc(e.docket):''} · GRN ${esc(e.grn||'—')}</span></div><button class="btn" data-a="podFrom" data-d="${day}" data-k="${esc(e.key)}">Add POD</button></div>`).join('')).join('')
+      :`<p class="empty">Every invoice from ${esc(fmtDay(from))} to ${esc(fmtDay(to))} is matched to a POD.</p>`}
+    ${n>=62?'<p class="note muted">Showing at most 62 days. Narrow the dates to see older ones.</p>':''}`;
+}
+
+/* POD book exports */
+function podTable(all){
+  const u=a=>[...new Set(a.filter(Boolean))].join(', ');
+  const H=['S.No','Company','Type','Invoice numbers','Courier','POD no.','Invoice date','GRN no.','Date received','Time'];
+  const rows=all.map(r=>{const inv=r.invoices||[];return[r.serial??'',r.company,r.type,inv.map(x=>x.docNo).join(', '),r.courier,r.pod,u(inv.map(x=>fmtDoc(x.docDate))),u(inv.map(x=>x.grn)),fmtDay(r.day),fmtTime(r.savedAt)]});
+  return{H,rows};
+}
+function csvFrom(H,rows){const cell=v=>{v=v==null?'':String(v);return /[",\r\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return'﻿'+[H,...rows].map(r=>r.map(cell).join(',')).join('\r\n')}
+function podPdfFor(d,all){
+  if(!window.jspdf||!window.jspdf.jsPDF)throw new Error('PDF maker did not load. Reload the page and try again.');
+  const ascii=s=>String(s??'').replace(/[–—]/g,'-').replace(/[^\x20-\x7E]/g,'');
+  const{rows}=podTable(all),doc=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
+  const nInv=all.reduce((a,r)=>a+(r.invoices||[]).length,0),nNo=all.filter(r=>r.kind!=='inv').length;
+  doc.setFont('helvetica','bold');doc.setFontSize(15);doc.text('POD book - '+fmtDay(d),14,15);
+  doc.setFont('helvetica','normal');doc.setFontSize(9.5);doc.setTextColor(80);
+  doc.text(`${all.length} entries   |   ${nInv} invoices matched   |   ${nNo} without invoice`,14,21.5);
+  const opts={head:[['S.No','Company','Type','Invoice numbers','Courier','POD no.','Invoice date','GRN no.']],body:rows.map(r=>r.slice(0,8).map(ascii)),startY:26,theme:'grid',
+    styles:{fontSize:8.5,cellPadding:1.6,lineColor:[205,215,226],lineWidth:.2,textColor:20,overflow:'linebreak'},headStyles:{fillColor:[46,76,109],textColor:255,fontStyle:'bold'},alternateRowStyles:{fillColor:[243,247,252]},
+    columnStyles:{0:{halign:'center',cellWidth:12},1:{cellWidth:55},2:{cellWidth:20},4:{cellWidth:32},5:{cellWidth:30},6:{cellWidth:24}},
+    didDrawPage:()=>{doc.setFontSize(8);doc.setTextColor(120);doc.text('IRN Dispatch Log - POD book  |  Page '+doc.getNumberOfPages()+'  |  Printed '+fmtDay(today())+' '+fmtTime(Date.now()),14,doc.internal.pageSize.getHeight()-7)}};
+  if(typeof window.autoTable==='function')window.autoTable(doc,opts);else doc.autoTable(opts);
+  return doc.output('blob');
+}
+
+Object.assign(A,{
+  podSave:async b=>{
+    const err=m=>{const e=$('#pErr');e.textContent=m;e.hidden=false};
+    const serial=parseInt($('#pSerial').value,10);if(!(serial>0))return err('Enter the serial number.');
+    if(!S.podSel.length)return err('Add at least one invoice: type its last 4 digits or tap it in the list.');
+    let courier=$('#pCour').value.trim().replace(/\s+/g,' ');if(!courier)return err('Enter the courier name.');
+    const pod=$('#pPod').value.trim().toUpperCase();if(!pod)return err('Enter the POD number.');
+    b.disabled=true;
+    try{
+      for(const x of S.podSel){delete S.pidx[x.day];const m=(await pidx(x.day))[x.key];if(m){b.disabled=false;return err(x.docNo+' is already in POD '+m.pod+'. Remove it from this entry.')}}
+      courier=await bumpCourier(courier);
+      const d=today(),rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),serial,kind:'inv',type:'Invoice',company:[...new Set(S.podSel.map(x=>x.supplier))].join(', '),courier,pod,invoices:S.podSel.map(x=>Object.assign({},x)),savedAt:Date.now(),day:d};
+      await store.put('pod-'+d,'entries',rec.id,rec);(await podDoc(d)).entries[rec.id]=rec;
+      for(const x of rec.invoices){const link={pday:d,pid:rec.id,pod};await store.put('podidx-'+x.day,'map',x.key,link);(await pidx(x.day))[x.key]=link}
+      S.podSel=[];toast('Saved #'+serial+' · POD '+pod+' · '+rec.invoices.length+(rec.invoices.length==1?' invoice':' invoices'));renderPod();scrollTo(0,0);
+    }catch(x){b.disabled=false;err('Could not save ('+((x&&(x.message||x.code))||x)+'). Please try again.')}
+  },
+  podSaveNo:async b=>{
+    const err=m=>{const e=$('#pErr');e.textContent=m;e.hidden=false};
+    const serial=parseInt($('#pSerial').value,10);if(!(serial>0))return err('Enter the serial number.');
+    let company=$('#nCo').value.trim().replace(/\s+/g,' ');if(!company)return err('Enter the company name.');
+    if(!S.podType)return err('Choose the type: Return, Shortage or Other.');
+    let courier=$('#nCour').value.trim().replace(/\s+/g,' ');if(!courier)return err('Enter the courier name.');
+    const pod=$('#nPod').value.trim().toUpperCase();if(!pod)return err('Enter the POD number.');
+    b.disabled=true;
+    try{
+      const known=companyList().find(c=>ck(c.name)===ck(company));if(known)company=known.name;
+      const pk=ck(company),pv={name:company,n:((S.parties[pk]&&S.parties[pk].n)||0)+1};await store.put('parties','map',pk,pv);S.parties[pk]=pv;
+      courier=await bumpCourier(courier);
+      const d=today(),rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),serial,kind:'noinv',type:S.podType,company,courier,pod,invoices:[],savedAt:Date.now(),day:d};
+      await store.put('pod-'+d,'entries',rec.id,rec);(await podDoc(d)).entries[rec.id]=rec;
+      S.podType='';toast('Saved #'+serial+' · '+rec.type+' · '+company);renderPod();scrollTo(0,0);
+    }catch(x){b.disabled=false;err('Could not save ('+((x&&(x.message||x.code))||x)+'). Please try again.')}
+  },
+  podDel:async b=>{
+    const id=b.dataset.k;
+    if(S.podArm!==id){S.podArm=id;renderPod();setTimeout(()=>{if(S.podArm===id){S.podArm='';if(S.view==='pod')renderPod()}},4000);return}
+    S.podArm='';const d=S.podBookDay;
+    try{await chain;const doc=(await store.get('pod-'+d))||{entries:{}},r=(doc.entries||{})[id];if(doc.entries)delete doc.entries[id];await store.set('pod-'+d,doc);S.podCache[d]=doc;
+      if(r)for(const x of r.invoices||[]){const ik='podidx-'+x.day,ix=await store.get(ik);if(ix&&ix.map&&ix.map[x.key]&&ix.map[x.key].pid===id){delete ix.map[x.key];await store.set(ik,ix)}delete S.pidx[x.day]}
+      toast('POD entry deleted. Its invoices show as not matched again.');renderPod()}catch(x){toast('Could not delete. Try again.')}
+  },
+  podWide:()=>{S.podWide=true;podResults()},
+  podFrom:async b=>{const day=b.dataset.d,k=b.dataset.k,e=(await dayData(day)).entries[k];if(!e)return;S.podView='add';S.podMode='inv';S.podInvDay=day;if(!S.podSel.some(x=>x.key===k))S.podSel.push(snap(e,day));await renderPod();scrollTo(0,0)},
+  podXlsx:async()=>{const d=S.podBookDay,t=podTable(podList(await podDoc(d)));saveFile('pod-book-'+d+'.xlsx',xlsxSheet('POD '+fmtDay(d),t.H,t.rows,[],[6,32,10,30,20,18,14,16,13,7]))},
+  podPdf:async b=>{const d=S.podBookDay;b.disabled=true;try{await saveFile('pod-book-'+d+'.pdf',podPdfFor(d,podList(await podDoc(d))))}catch(e){toast(e.message||'Could not make the PDF.')}b.disabled=false},
+  podCsv:async()=>{const d=S.podBookDay,t=podTable(podList(await podDoc(d)));saveFile('pod-book-'+d+'.csv',csvFrom(t.H,t.rows))}
+});
+document.addEventListener('click',ev=>{
+  const t=ev.target;if(!t.closest('#v-pod'))return;
+  const pv=t.closest('[data-pv]');if(pv){S.podView=pv.dataset.pv;S.podArm='';renderPod();return}
+  const pm=t.closest('[data-pm]');if(pm){S.podMode=pm.dataset.pm;renderPod();return}
+  const pk=t.closest('[data-pk]');if(pk&&!pk.disabled){const day=pk.dataset.pd||S.podInvDay;dayData(day).then(dd=>{const e=dd.entries[pk.dataset.pk];if(e){addInv(e,day);$('#pQ').value='';S.podWide=false;podResults()}});return}
+  const un=t.closest('[data-unsel]');if(un){S.podSel.splice(+un.dataset.unsel,1);renderSel();podResults();return}
+  const nt=t.closest('[data-nt]');if(nt){S.podType=nt.dataset.nt;nt.parentNode.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===nt));return}
+  const pf=t.closest('[data-pf]');if(pf){S.podFilter=pf.dataset.pf;renderPod();return}
+});
+document.addEventListener('input',ev=>{if(ev.target.id==='pQ'){S.podWide=false;podResults()}});
+document.addEventListener('change',ev=>{
+  const id=ev.target.id,v=ev.target.value;if(!v)return;
+  if(id==='pDay'){S.podInvDay=v;S.podWide=false;$('#pQ').value='';podResults()}
+  else if(id==='pbDay'){S.podBookDay=v;S.podArm='';renderPod()}
+  else if(id==='oFrom'){S.openFrom=v;renderPod()}
+  else if(id==='oTo'){S.openTo=v;renderPod()}
+});
+
 /* ---- routing ---- */
-const VIEWS=['scan','log','setup'];
+const VIEWS=['scan','log','pod','setup'];
 function toScan(){if(S.view!=='scan')location.hash='#scan';else renderScan()}
 function toScanNow(){if(S.view!=='scan'){history.replaceState(null,'','#scan');route()}}
-function render(){if(S.view==='scan')renderScan();else if(S.view==='log')renderLog();else renderSetup()}
+function render(){if(S.view==='scan')renderScan();else if(S.view==='log')renderLog();else if(S.view==='pod')renderPod();else renderSetup()}
 function route(){const h=location.hash.slice(1);S.view=VIEWS.includes(h)?h:'scan';for(const x of VIEWS)$('#v-'+x).hidden=x!==S.view;document.querySelectorAll('.tabs a').forEach(a=>a.classList.toggle('on',a.dataset.v===S.view));if(S.view!=='scan')stopLive();render()}
 addEventListener('hashchange',route);
 
