@@ -1042,7 +1042,7 @@ Object.assign(S,{podView:'add',podMode:'inv',podInvDay:daysAgo(1),podSel:[],podT
 async function podDoc(d){if(!S.podCache[d])S.podCache[d]=(await store.get('pod-'+d))||{entries:{}};if(!S.podCache[d].entries)S.podCache[d].entries={};return S.podCache[d]}
 async function pidx(d){if(!S.pidx[d])S.pidx[d]=((await store.get('podidx-'+d))||{}).map||{};return S.pidx[d]}
 const podList=doc=>Object.values((doc&&doc.entries)||{}).sort((a,b)=>(a.savedAt||0)-(b.savedAt||0));
-async function nextPodSerial(){const L=podList(await podDoc(today())),last=L[L.length-1];return last&&+last.serial>0?+last.serial+1:L.length+1}
+async function nextPodSerial(d){const L=podList(await podDoc(d||today())),last=L[L.length-1];return last&&+last.serial>0?+last.serial+1:L.length+1}
 function companyList(){const m={};for(const n of Object.values(S.suppliers))m[ck(n)]={name:n,n:1};for(const [k,p] of Object.entries(S.parties||{}))m[k]={name:p.name,n:(m[k]?m[k].n:0)+(p.n||1)};return Object.values(m)}
 const snap=(e,d)=>({key:e.key,day:d,docNo:e.docNo,docDate:e.docDate,grn:e.grn||'',supplier:e.supplier,courier:e.courier,docket:e.docket||'',boxes:e.boxes??null,value:e.value,serial:e.serial??null});
 async function bumpCourier(name){const k=ck(name);if(S.couriers[k])name=S.couriers[k].name;const co=S.couriers[k],cv={name,n:((co&&co.n)||0)+1};await store.put('couriers','map',k,cv);S.couriers[k]=cv;return name}
@@ -1060,18 +1060,18 @@ async function renderPod(){
 }
 
 async function podAddHtml(){
-  const serial=await nextPodSerial(),inv=S.podMode==='inv';
-  const head=`<div class="box"><div class="blk em"><h2>Add POD entry</h2><p>${inv?'Choose the invoice day, type the last 4 digits of each invoice, then enter the POD number.':'For returns, shortages and other items that came without an invoice.'}</p></div>
+  const serial=await nextPodSerial(S.podInvDay),inv=S.podMode==='inv';
+  const head=`<div class="box"><div class="blk em"><h2>Add POD entry</h2><p>${inv?'Choose the day the POD reached us, then type the last 4 digits of each invoice. Invoices entered that day are searched first, then the 4 days before.':'For returns, shortages and other items that came without an invoice. Filed under the day they reached us.'}</p></div>
     <div class="blk"><div class="seg"><button data-pm="inv" class="${inv?'on':''}">With invoice</button><button data-pm="noinv" class="${inv?'':'on'}">Without invoice</button></div></div>`;
   const courierPod=(cid,pid,cv)=>`<div class="pair f2"><div><span class="lab">Courier</span><div class="ac"><input id="${cid}" data-ac="courier" autocomplete="off" autocapitalize="words" value="${esc(cv||'')}" placeholder="Courier"><div class="sugg" hidden></div></div></div><label><span class="lab">POD number</span><input id="${pid}" autocomplete="off" autocapitalize="characters" placeholder="POD no."></label></div>`;
   if(inv)return head+`<div class="blk pk">
-    <div class="pair f2"><label><span class="lab">Serial no. (today)</span><input id="pSerial" type="number" inputmode="numeric" min="1" step="1" value="${serial}"></label><label><span class="lab">Invoice day</span><input id="pDay" type="date" value="${S.podInvDay}" max="${today()}"></label></div>
+    <div class="pair f2"><label><span class="lab">Date received</span><input id="pDay" type="date" value="${S.podInvDay}" max="${today()}"></label><label><span class="lab">Serial no.</span><input id="pSerial" type="number" inputmode="numeric" min="1" step="1" value="${serial}"></label></div>
     <div class="f2"><span class="lab">Invoice no. last 4 digits</span><input id="pQ" inputmode="numeric" autocomplete="off" placeholder="e.g. 0871"><div id="pRes" class="pres"></div></div>
     <div class="f2"><span class="lab">Invoices in this POD</span><div id="pSel" class="psel"></div></div>
     ${courierPod('pCour','pPod',S.podSel[0]&&S.podSel[0].courier)}
     <p id="pErr" class="err" hidden></p><button class="btn pri big" data-a="podSave">Save POD entry</button></div></div>`;
   return head+`<div class="blk pk">
-    <label class="f2"><span class="lab">Serial no. (today)</span><input id="pSerial" type="number" inputmode="numeric" min="1" step="1" value="${serial}"></label>
+    <div class="pair f2"><label><span class="lab">Date received</span><input id="pDay" type="date" value="${S.podInvDay}" max="${today()}"></label><label><span class="lab">Serial no.</span><input id="pSerial" type="number" inputmode="numeric" min="1" step="1" value="${serial}"></label></div>
     <div class="f2"><span class="lab">Company</span><div class="ac"><input id="nCo" data-ac="company" autocomplete="off" autocapitalize="words" placeholder="Company name"><div class="sugg" hidden></div></div></div>
     <div class="f2"><span class="lab">Type</span><div class="seg3">${['Return','Shortage','Other'].map(t=>`<button data-nt="${t}" class="${S.podType===t?'on':''}">${t}</button>`).join('')}</div></div>
     ${courierPod('nCour','nPod','')}
@@ -1086,10 +1086,10 @@ async function podResults(){
   if(tok!==S.resTok||!$('#pRes'))return;
   const sel=new Set(S.podSel.map(x=>x.key)),free=r=>!r.ix[r.e.key]&&!sel.has(r.e.key);
   const row=(r,showDay)=>{const e=r.e,m=r.ix[e.key],s=sel.has(e.key),other=r.day!==d;
-    return`<button type="button" class="pr${m||s?' dis':''}" data-pk="${esc(e.key)}" data-pd="${r.day}" ${m||s?'disabled':''}><b>${esc(e.docNo)}</b> · ${esc(e.supplier)}<span>${showDay?(other?'<b>logged '+esc(fmtDay(r.day))+'</b>':'logged '+esc(fmtDay(r.day)))+' · ':''}${e.serial?'#'+esc(e.serial)+' · ':''}${esc(e.courier)}${e.docket?' ···'+esc(e.docket):''} · ${m?'already in POD '+esc(m.pod):s?'added':'GRN '+esc(e.grn||'—')}</span></button>`};
+    return`<button type="button" class="pr${m||s?' dis':''}" data-pk="${esc(e.key)}" data-pd="${r.day}" ${m||s?'disabled':''}><b>${esc(e.docNo)}</b> · ${esc(e.supplier)}<span>${showDay?(other?'<b>entered '+esc(fmtDay(r.day))+'</b>':'entered '+esc(fmtDay(r.day)))+' · ':''}${e.serial?'#'+esc(e.serial)+' · ':''}${esc(e.courier)}${e.docket?' ···'+esc(e.docket):''} · ${m?'already in POD '+esc(m.pod):s?'added':'GRN '+esc(e.grn||'—')}</span></button>`};
   if(!q){
     const rows=base.all.map(e=>({e,day:d,ix:base.ix})),open=rows.filter(r=>!r.ix[r.e.key]);
-    if(!rows.length){box.innerHTML=`<p class="note">No invoices logged on ${esc(fmtDay(d))}. Type the last 4 digits to search the 4 days before too.</p>`;return}
+    if(!rows.length){box.innerHTML=`<p class="note">No invoices entered on ${esc(fmtDay(d))}. Type the last 4 digits to search the 4 days before too.</p>`;return}
     box.innerHTML=`<p class="note">${open.filter(free).length} of ${rows.length} invoices on ${esc(fmtDay(d))} not matched yet. Tap one, or type its last 4 digits.</p>`+(open.length?open.map(r=>row(r,false)).join(''):'<p class="note">Every invoice on this day is already matched.</p>');
     return;
   }
@@ -1111,7 +1111,7 @@ async function podResults(){
 }
 function addInv(e,d){if(S.podSel.some(x=>x.key===e.key))return;S.podSel.push(snap(e,d));const c=$('#pCour');if(c&&!c.value)c.value=e.courier||'';renderSel()}
 function renderSel(){const b=$('#pSel');if(!b)return;
-  b.innerHTML=S.podSel.length?S.podSel.map((x,i)=>`<div class="sel"><div><b>${esc(x.docNo)}</b> · ${esc(x.supplier)}<span>${esc(fmtDoc(x.docDate))} · GRN ${esc(x.grn||'—')} · logged ${esc(fmtDay(x.day))}</span></div><button type="button" data-unsel="${i}" aria-label="Remove ${esc(x.docNo)}">×</button></div>`).join('')
+  b.innerHTML=S.podSel.length?S.podSel.map((x,i)=>`<div class="sel"><div><b>${esc(x.docNo)}</b> · ${esc(x.supplier)}<span>${esc(fmtDoc(x.docDate))} · GRN ${esc(x.grn||'—')} · entered ${esc(fmtDay(x.day))}</span></div><button type="button" data-unsel="${i}" aria-label="Remove ${esc(x.docNo)}">×</button></div>`).join('')
     :'<p class="note">None added yet.</p>'}
 
 async function podBookHtml(){
@@ -1170,7 +1170,9 @@ function podPdfFor(d,all){
 Object.assign(A,{
   podSave:async b=>{
     const err=m=>{const e=$('#pErr');e.textContent=m;e.hidden=false};
+    if(!S.podInvDay||S.podInvDay>today())return err('Choose the date the POD reached us (today or earlier).');
     const serial=parseInt($('#pSerial').value,10);if(!(serial>0))return err('Enter the serial number.');
+    const early=S.podSel.find(x=>x.day>S.podInvDay);if(early)return err(early.docNo+' was entered on '+fmtDay(early.day)+', after the POD date. Check the date received.');
     if(!S.podSel.length)return err('Add at least one invoice: type its last 4 digits or tap it in the list.');
     let courier=$('#pCour').value.trim().replace(/\s+/g,' ');if(!courier)return err('Enter the courier name.');
     const pod=$('#pPod').value.trim().toUpperCase();if(!pod)return err('Enter the POD number.');
@@ -1178,14 +1180,15 @@ Object.assign(A,{
     try{
       for(const x of S.podSel){delete S.pidx[x.day];const m=(await pidx(x.day))[x.key];if(m){b.disabled=false;return err(x.docNo+' is already in POD '+m.pod+'. Remove it from this entry.')}}
       courier=await bumpCourier(courier);
-      const d=today(),rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),serial,kind:'inv',type:'Invoice',company:[...new Set(S.podSel.map(x=>x.supplier))].join(', '),courier,pod,invoices:S.podSel.map(x=>Object.assign({},x)),savedAt:Date.now(),day:d};
+      const d=S.podInvDay,rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),serial,kind:'inv',type:'Invoice',company:[...new Set(S.podSel.map(x=>x.supplier))].join(', '),courier,pod,invoices:S.podSel.map(x=>Object.assign({},x)),savedAt:Date.now(),day:d};
       await store.put('pod-'+d,'entries',rec.id,rec);(await podDoc(d)).entries[rec.id]=rec;
       for(const x of rec.invoices){const link={pday:d,pid:rec.id,pod};await store.put('podidx-'+x.day,'map',x.key,link);(await pidx(x.day))[x.key]=link}
-      S.podSel=[];toast('Saved #'+serial+' · POD '+pod+' · '+rec.invoices.length+(rec.invoices.length==1?' invoice':' invoices'));renderPod();scrollTo(0,0);
+      S.podSel=[];toast('Saved #'+serial+(d!==today()?' ('+fmtDay(d)+')':'')+' · POD '+pod+' · '+rec.invoices.length+(rec.invoices.length==1?' invoice':' invoices'));renderPod();scrollTo(0,0);
     }catch(x){b.disabled=false;err('Could not save ('+((x&&(x.message||x.code))||x)+'). Please try again.')}
   },
   podSaveNo:async b=>{
     const err=m=>{const e=$('#pErr');e.textContent=m;e.hidden=false};
+    if(!S.podInvDay||S.podInvDay>today())return err('Choose the date the POD reached us (today or earlier).');
     const serial=parseInt($('#pSerial').value,10);if(!(serial>0))return err('Enter the serial number.');
     let company=$('#nCo').value.trim().replace(/\s+/g,' ');if(!company)return err('Enter the company name.');
     if(!S.podType)return err('Choose the type: Return, Shortage or Other.');
@@ -1196,7 +1199,7 @@ Object.assign(A,{
       const known=companyList().find(c=>ck(c.name)===ck(company));if(known)company=known.name;
       const pk=ck(company),pv={name:company,n:((S.parties[pk]&&S.parties[pk].n)||0)+1};await store.put('parties','map',pk,pv);S.parties[pk]=pv;
       courier=await bumpCourier(courier);
-      const d=today(),rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),serial,kind:'noinv',type:S.podType,company,courier,pod,invoices:[],savedAt:Date.now(),day:d};
+      const d=S.podInvDay,rec={id:'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),serial,kind:'noinv',type:S.podType,company,courier,pod,invoices:[],savedAt:Date.now(),day:d};
       await store.put('pod-'+d,'entries',rec.id,rec);(await podDoc(d)).entries[rec.id]=rec;
       S.podType='';toast('Saved #'+serial+' · '+rec.type+' · '+company);renderPod();scrollTo(0,0);
     }catch(x){b.disabled=false;err('Could not save ('+((x&&(x.message||x.code))||x)+'). Please try again.')}
@@ -1227,7 +1230,7 @@ document.addEventListener('click',ev=>{
 document.addEventListener('input',ev=>{if(ev.target.id==='pQ'){S.podWide=false;podResults()}});
 document.addEventListener('change',ev=>{
   const id=ev.target.id,v=ev.target.value;if(!v)return;
-  if(id==='pDay'){S.podInvDay=v;S.podWide=false;$('#pQ').value='';podResults()}
+  if(id==='pDay'){S.podInvDay=v;S.podWide=false;const q=$('#pQ');if(q)q.value='';podResults();nextPodSerial(v).then(n=>{const f=$('#pSerial');if(f&&S.podInvDay===v)f.value=n})}
   else if(id==='pbDay'){S.podBookDay=v;S.podArm='';renderPod()}
   else if(id==='oFrom'){S.openFrom=v;renderPod()}
   else if(id==='oTo'){S.openTo=v;renderPod()}
