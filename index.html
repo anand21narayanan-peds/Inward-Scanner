@@ -9,6 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="IRN Log">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Crect width=%2264%22 height=%2264%22 rx=%2214%22 fill=%22%232E4C6D%22/%3E%3Cg fill=%22none%22 stroke=%22%23D3E5F5%22 stroke-width=%225%22%3E%3Crect x=%2213%22 y=%2213%22 width=%2214%22 height=%2214%22 rx=%222%22/%3E%3Crect x=%2237%22 y=%2213%22 width=%2214%22 height=%2214%22 rx=%222%22/%3E%3Crect x=%2213%22 y=%2237%22 width=%2214%22 height=%2214%22 rx=%222%22/%3E%3C/g%3E%3Crect x=%2238%22 y=%2238%22 width=%2213%22 height=%2213%22 fill=%22%23FADEE4%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -563,7 +564,7 @@ const fmtTime=t=>{if(!t)return'';const d=new Date(t);return pad(d.getHours())+':
 const clone=o=>JSON.parse(JSON.stringify(o));
 const safe=s=>String(s||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20)||'X';
 const ck=n=>n.toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'x';
-const keyOf=p=>(safe(p.sellerGstin)+'_'+(p.docType||'INV')+'_'+p.docNo).replace(/[^A-Za-z0-9_-]/g,'-').slice(0,180);
+const keyOf=p=>((p.sellerGstin?safe(p.sellerGstin):'N-'+ck(p.supplier||'x'))+'_'+(p.docType||'INV')+'_'+p.docNo).replace(/[^A-Za-z0-9_-]/g,'-').slice(0,180);
 const TYPES={INV:'',CRN:'Credit note',DBN:'Debit note'};
 
 const S={ready:false,view:'scan',settings:{gstin:'',staff:[]},couriers:{},suppliers:{},day:today(),dayData:{entries:{}},cur:null,form:{},last:null,manual:false,busy:'',scanErr:'',paste:false,logDay:today(),logFilter:'all',logCache:{},delArm:'',supQ:''};
@@ -702,7 +703,7 @@ async function findDup(p){
 }
 async function prepare(p,src){
   if(today()!==S.day){S.day=today();S.dayData=(await store.get('day-'+S.day))||{entries:{}};S.last=lastOf(S.dayData)}
-  p.src=src;p.key=keyOf(p);p.supplier=S.suppliers[p.sellerGstin]||'';
+  p.src=src;p.key=keyOf(p);p.supplier=(p.sellerGstin&&S.suppliers[p.sellerGstin])||p.supplier||'';
   if(src!=='manual'&&p.buyerGstin!==S.settings.gstin)p.status='blocked';
   else{const dup=await findDup(p);p.status=dup?'dup':'ok';p.dupDay=dup}
   S.cur=p;S.form={chk:null,staff:null};S.scanErr='';S.busy='';S.manual=false;S.paste=false;
@@ -725,7 +726,7 @@ function renderScan(){
   v.innerHTML=`${S.scanErr?`<div class="scanerr">${esc(S.scanErr)}</div>`:''}${due?`<p class="remind">${lb?'Last backup was over a week ago.':'No backup made yet.'} Data lives only on this phone. <a href="#setup">Back up now</a></p>`:''}
   <div class="box"><div class="blk em"><h2>Scan invoice QR</h2><p>${live?'Point the camera at the e-invoice QR on the bill.':'Photograph the e-invoice QR on the bill, filling most of the frame.'}</p>
     <button class="btn big" data-a="${live?'live':'photo'}">${live?'Live camera scan':'Take photo of QR'}</button>
-    <div class="alt">${live?'<button data-a="photo">Take photo</button>':''}<button data-a="manual">Enter manually</button></div></div>
+    <div class="alt">${live?'<button data-a="photo">Take photo</button>':''}<button data-a="manual">Enter manually</button></div><p class="note">Using a handheld scanner? Just scan. No need to tap anything.</p></div>
     <div class="blk" ${S.paste?'':'hidden'}><textarea id="pasteTxt" placeholder="Paste the QR text here, or scan into this box with a handheld 2D scanner"></textarea><button class="btn pri big" data-a="parsePaste">Read text</button><button class="btn ghost" data-a="paste">Close</button></div></div>
   <div class="stats two"><div><b>${all.length}</b><span>logged today</span></div><div><b>${pend}</b><span>to be checked</span></div></div>
   ${S.last?`<p class="muted">Last saved at ${fmtTime(S.last.savedAt)}: ${S.last.serial?'#'+esc(S.last.serial)+' · ':''}${esc(S.last.supplier)} · ${esc(S.last.docNo)} · ${esc(S.last.courier)}</p>`:''}`;
@@ -740,7 +741,7 @@ function renderCard(){
     :`<div class="blk ok"><h2>✓ Buyer GSTIN matches</h2><p class="mono">${esc(c.buyerGstin)}</p></div>`;
   const badges=[c.src==='sample'?'Sample data':'',TYPES[c.docType]??c.docType,c.itemCnt?c.itemCnt+' items':''].filter(Boolean).map(b=>`<span class="badge">${esc(b)}</span>`).join('');
   const sup=c.supplier?`<b>${esc(c.supplier)}</b>`:ok?`<input id="supName" placeholder="New supplier: type the name once" autocomplete="off">`:'<b>Not in supplier list</b>';
-  const det=`<div class="blk"><div class="f"><span class="lab">Supplier</span>${sup}<small class="mono">GSTIN ${esc(c.sellerGstin)}</small></div>
+  const det=`<div class="blk"><div class="f"><span class="lab">Supplier</span>${sup}<small class="mono">${c.sellerGstin?'GSTIN '+esc(c.sellerGstin):'GSTIN not entered'}</small></div>
     <div class="grid2"><div class="f"><span class="lab">Invoice no.</span><b>${esc(c.docNo)}</b></div><div class="f"><span class="lab">Invoice date</span><b>${esc(fmtDoc(c.docDate))}</b></div></div>
     <div class="f val"><span class="lab">Invoice value (incl. GST)</span><b>${inr(c.value)}</b></div>${badges}</div>`;
   if(!ok){v.innerHTML=`<div class="box">${head}${det}<div class="blk"><button class="btn pri big" data-a="cancel">Scan next invoice</button></div></div>`;return}
@@ -760,12 +761,12 @@ function renderCard(){
 
 function renderManual(){
   $('#v-scan').innerHTML=`<div class="box"><div class="blk warn"><h2>Enter invoice manually</h2><p>For bills with no e-invoice QR. The buyer GSTIN can't be verified this way.</p></div><div class="blk">
-  <label class="f2"><span class="lab">Supplier GSTIN</span><input id="mG" maxlength="15" autocapitalize="characters" autocomplete="off"></label>
+  <div class="f2"><span class="lab">Supplier name</span><div class="ac"><input id="mS" data-ac="company" autocomplete="off" autocapitalize="words" placeholder="Start typing the supplier name"><div class="sugg" hidden></div></div></div>
   <label class="f2"><span class="lab">Invoice no.</span><input id="mN" autocomplete="off"></label>
   <label class="f2"><span class="lab">Invoice date</span><input id="mD" type="date" value="${today()}"></label>
   <label class="f2"><span class="lab">Invoice value incl. GST (₹)</span><input id="mV" type="number" inputmode="decimal" step="0.01" min="0"></label>
   <p id="mErr" class="err" hidden></p><div class="acts"><button class="btn pri big" data-a="manualGo">Continue</button><button class="btn ghost" data-a="cancel">Cancel</button></div></div></div>`;
-  $('#mG').focus();
+  $('#mS').focus();if(S.parties===null)store.get('parties').then(o=>{if(S.parties===null)S.parties=(o||{}).map||{}}).catch(()=>{});
 }
 
 async function save(){
@@ -790,7 +791,8 @@ async function save(){
     if(d!==S.day){S.day=d;S.dayData=(await store.get('day-'+d))||{entries:{}};S.last=lastOf(S.dayData)}
     const lead=same&&S.last?S.last:null;
     const e={key:c.key,serial,grn,docket,src:c.src,supplier,sellerGstin:c.sellerGstin,buyerGstin:c.buyerGstin||'',docNo:c.docNo,docType:c.docType,docDate:c.docDate,value:c.value,itemCnt:c.itemCnt??null,hsn:c.hsn||'',irn:c.irn||'',irnDate:c.irnDate||'',courier,boxes:lead?null:boxes,sameBoxAs:lead?lead.key:null,boxGroup:lead?(lead.boxGroup||lead.key):c.key,billChecked:S.form.chk,signedBy:staff,savedAt:Date.now(),day:d};
-    if(S.suppliers[c.sellerGstin]!==supplier){await store.put('suppliers','map',c.sellerGstin,supplier);S.suppliers[c.sellerGstin]=supplier}
+    if(c.sellerGstin&&S.suppliers[c.sellerGstin]!==supplier){await store.put('suppliers','map',c.sellerGstin,supplier);S.suppliers[c.sellerGstin]=supplier}
+    else if(!c.sellerGstin){if(S.parties===null)S.parties=((await store.get('parties'))||{}).map||{};const pk=ck(supplier),pv={name:supplier,n:((S.parties[pk]&&S.parties[pk].n)||0)+1};await store.put('parties','map',pk,pv);S.parties[pk]=pv}
     const co=S.couriers[k],cv={name:courier,n:((co&&co.n)||0)+1};await store.put('couriers','map',k,cv);S.couriers[k]=cv;
     if(!S.settings.staff.includes(staff))S.settings.staff.push(staff);
     S.settings.lastGrn=grn;await store.set('settings',S.settings);
@@ -975,10 +977,12 @@ const A={
   manual:()=>{S.manual=true;S.scanErr='';renderScan()},
   cancel:()=>{S.cur=null;S.manual=false;renderScan();scrollTo(0,0)},
   manualGo:()=>{
-    const g=$('#mG').value.trim().toUpperCase(),n=$('#mN').value.trim(),dt=$('#mD').value,val=parseFloat($('#mV').value),e=$('#mErr');
+    let name=$('#mS').value.trim().replace(/\s+/g,' ');const n=$('#mN').value.trim(),dt=$('#mD').value,val=parseFloat($('#mV').value),e=$('#mErr');
     const bad=m=>{e.textContent=m;e.hidden=false};
-    if(!okGstin(g))return bad('Supplier GSTIN must be 15 characters.');if(!n)return bad('Enter the invoice number.');if(!(val>0))return bad('Enter the invoice value.');
-    const [y,m,d]=(dt||today()).split('-');prepare({sellerGstin:g,buyerGstin:'',docNo:n,docType:'INV',docDate:d+'/'+m+'/'+y,value:val,itemCnt:null,hsn:'',irn:'',irnDate:''},'manual');
+    if(!name)return bad('Enter the supplier name.');if(!n)return bad('Enter the invoice number.');if(!(val>0))return bad('Enter the invoice value.');
+    const known=Object.entries(S.suppliers).find(([g,v])=>ck(v)===ck(name)),other=companyList().find(c=>ck(c.name)===ck(name));
+    if(known)name=known[1];else if(other)name=other.name;
+    const [y,m,d]=(dt||today()).split('-');prepare({sellerGstin:known?known[0]:'',supplier:name,buyerGstin:'',docNo:n,docType:'INV',docDate:d+'/'+m+'/'+y,value:val,itemCnt:null,hsn:'',irn:'',irnDate:''},'manual');
   },
   save:()=>save(),
   saveGstin:async b=>{const g=$('#'+b.dataset.src).value.trim().toUpperCase(),e=$('#gErr');if(!okGstin(g)){e.textContent='A GSTIN is 15 characters: 2 digits, then 13 letters or digits.';e.hidden=false;return}S.settings.gstin=g;await store.set('settings',S.settings);toast('GSTIN saved');render()},
@@ -1063,7 +1067,7 @@ async function podAddHtml(){
   const serial=await nextPodSerial(S.podInvDay),inv=S.podMode==='inv';
   const head=`<div class="box"><div class="blk em"><h2>Add POD entry</h2><p>${inv?'Choose the day the POD reached us, then type the last 4 digits of each invoice. Invoices entered that day are searched first, then the 4 days before.':'For returns, shortages and other items that came without an invoice. Filed under the day they reached us.'}</p></div>
     <div class="blk"><div class="seg"><button data-pm="inv" class="${inv?'on':''}">With invoice</button><button data-pm="noinv" class="${inv?'':'on'}">Without invoice</button></div></div>`;
-  const courierPod=(cid,pid,cv)=>`<div class="pair f2"><div><span class="lab">Courier</span><div class="ac"><input id="${cid}" data-ac="courier" autocomplete="off" autocapitalize="words" value="${esc(cv||'')}" placeholder="Courier"><div class="sugg" hidden></div></div></div><label><span class="lab">POD number</span><input id="${pid}" autocomplete="off" autocapitalize="characters" placeholder="POD no."></label></div>`;
+  const courierPod=(cid,pid,cv)=>`<div class="pair f2"><div><span class="lab">Courier</span><div class="ac"><input id="${cid}" data-ac="courier" autocomplete="off" autocapitalize="words" value="${esc(cv||'')}" placeholder="Courier"><div class="sugg" hidden></div></div></div><label><span class="lab">POD number</span><input id="${pid}" autocomplete="off" autocapitalize="characters" placeholder="Type or scan"></label></div>`;
   if(inv)return head+`<div class="blk pk">
     <div class="pair f2"><label><span class="lab">Date received</span><input id="pDay" type="date" value="${S.podInvDay}" max="${today()}"></label><label><span class="lab">Serial no.</span><input id="pSerial" type="number" inputmode="numeric" min="1" step="1" value="${serial}"></label></div>
     <div class="f2"><span class="lab">Invoice no. last 4 digits</span><input id="pQ" inputmode="numeric" autocomplete="off" placeholder="e.g. 0871"><div id="pRes" class="pres"></div></div>
@@ -1093,20 +1097,21 @@ async function podResults(){
     box.innerHTML=`<p class="note">${open.filter(free).length} of ${rows.length} invoices on ${esc(fmtDay(d))} not matched yet. Tap one, or type its last 4 digits.</p>`+(open.length?open.map(r=>row(r,false)).join(''):'<p class="note">Every invoice on this day is already matched.</p>');
     return;
   }
-  const hit=e=>String(e.docNo).replace(/\D/g,'').endsWith(q);
-  const here=base.all.filter(hit).map(e=>({e,day:d,ix:base.ix})),freeHere=here.filter(free);
+  /* exact last-digit matches come first; digits found elsewhere in the number (INV-002720-21 for 2720) are listed after them */
+  const dg=e=>String(e.docNo).replace(/\D/g,''),strong=e=>dg(e).endsWith(q),hit=e=>dg(e).includes(q),rank=(a,b)=>(strong(b.e)-strong(a.e))||(free(b)-free(a));
+  const here=base.all.filter(hit).map(e=>({e,day:d,ix:base.ix})),freeHere=here.filter(free),freeStrong=freeHere.filter(r=>strong(r.e));
   const auto=!freeHere.length,wide=S.podWide||auto;
-  if(!wide&&q.length>=4&&freeHere.length===1){addInv(freeHere[0].e,d);$('#pQ').value='';toast('Added '+freeHere[0].e.docNo);return podResults()}
-  let rows=here.slice().sort((a,b)=>free(b)-free(a)),first=d;
+  if(!wide&&q.length>=4&&freeStrong.length===1&&freeHere.length===1){addInv(freeHere[0].e,d);$('#pQ').value='';toast('Added '+freeHere[0].e.docNo);return podResults()}
+  let rows=here.slice().sort(rank),first=d;
   if(wide)for(let i=1;i<=4;i++){
     const dd=parseDay(d);dd.setDate(dd.getDate()-i);first=ymd(dd);
     let r;try{r=await load(first)}catch(e){continue}
     if(tok!==S.resTok||!$('#pRes'))return;
-    rows=rows.concat(r.all.filter(hit).map(e=>({e,day:r.day,ix:r.ix})).sort((a,b)=>free(b)-free(a)));
+    rows=rows.concat(r.all.filter(hit).map(e=>({e,day:r.day,ix:r.ix})).sort(rank));
   }
-  const note=wide?(auto?`No unmatched invoice on ${esc(fmtDay(d))} ends in ${esc(q)}. Showing the 4 days before, closest first.`:`Showing ${esc(fmtDay(d))} and the 4 days before, closest first.`):'';
+  const note=wide?(auto?`No unmatched invoice on ${esc(fmtDay(d))} has ${esc(q)} in its number. Showing the 4 days before, closest first.`:`Showing ${esc(fmtDay(d))} and the 4 days before, closest first.`):'';
   box.innerHTML=(note?`<p class="note">${note}</p>`:'')+
-    (rows.length?rows.map(r=>row(r,wide)).join(''):`<p class="note">No invoice from ${esc(fmtDay(first))} to ${esc(fmtDay(d))} ends in ${esc(q)}.</p>`)+
+    (rows.length?rows.map(r=>row(r,wide)).join(''):`<p class="note">No invoice from ${esc(fmtDay(first))} to ${esc(fmtDay(d))} has ${esc(q)} in its number.</p>`)+
     (wide?'':`<button type="button" class="lnk" data-a="podWide">Search the 4 days before too</button>`);
 }
 function addInv(e,d){if(S.podSel.some(x=>x.key===e.key))return;S.podSel.push(snap(e,d));const c=$('#pCour');if(c&&!c.value)c.value=e.courier||'';renderSel()}
@@ -1235,6 +1240,41 @@ document.addEventListener('change',ev=>{
   else if(id==='oFrom'){S.openFrom=v;renderPod()}
   else if(id==='oTo'){S.openTo=v;renderPod()}
 });
+
+/* ---- handheld scanner (USB or Bluetooth, keyboard mode): a fast burst of keystrokes ending in Enter, Tab or a short pause ---- */
+const SC={buf:'',t0:0,last:0,el:null,id:'',val:null,timer:0};
+function scanReset(){SC.buf='';SC.el=null;SC.id='';SC.val=null;clearTimeout(SC.timer)}
+/* long = an e-invoice QR (about 950 characters); short = a POD slip barcode. Both arrive far faster than anyone types. */
+const scanKind=()=>{const n=SC.buf.length,avg=(SC.last-SC.t0)/Math.max(1,n-1);if(n>=60&&avg<60)return'long';if(n>=4&&avg<35&&new Set(SC.buf).size>1)return'short';return''};
+const podAddOpen=()=>S.view==='pod'&&S.podView==='add';
+const scanWanted=k=>k==='long'||(k==='short'&&podAddOpen());
+function scanFinish(){
+  const kind=scanKind();if(!scanWanted(kind)){scanReset();return false}
+  const txt=SC.buf,id=SC.id,val=SC.val,el=(id&&document.getElementById(id))||SC.el;scanReset();
+  /* put back whatever box was selected when the scan arrived (a re-render may have replaced it, so find it again by id) */
+  if(el&&val!==null&&el.value!==val){el.value=val;el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}))}
+  if(navigator.vibrate)try{navigator.vibrate(60)}catch(e){}
+  if(kind==='long')onScan(txt);else podCode(txt);return true;
+}
+document.addEventListener('keydown',ev=>{
+  if(ev.ctrlKey||ev.metaKey||ev.altKey||!ev.key)return;
+  const now=performance.now();
+  if(ev.key==='Enter'||ev.key==='Tab'){if(SC.buf&&now-SC.last<400&&scanWanted(scanKind())){ev.preventDefault();ev.stopPropagation();scanFinish()}return}
+  if(ev.key.length!==1)return;
+  if(!SC.buf||now-SC.last>300){scanReset();SC.t0=now;const a=document.activeElement;if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA')){SC.el=a;SC.id=a.id||'';SC.val=a.value}}
+  SC.buf+=ev.key;SC.last=now;
+  clearTimeout(SC.timer);SC.timer=setTimeout(scanFinish,400);
+},true);
+function onScan(raw){
+  const m=/eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]*/.exec(raw),txt=m?m[0]:String(raw).trim();
+  if(S.view==='pod'){toast('That is an invoice QR. Scan invoices on the Scan tab.');return}
+  if(S.cur&&S.cur.status==='ok'){toast('Save or cancel the open invoice first, then scan again.');return}
+  S.manual=false;S.paste=false;S.cur=null;
+  if(S.view!=='scan')location.hash='#scan';
+  handleText(txt,'qr');
+}
+/* in Add POD, a scanned POD slip barcode fills in the POD number */
+function podCode(raw){const code=String(raw).trim().toUpperCase(),f=$('#pPod')||$('#nPod');if(!f||!code)return;f.value=code;f.dispatchEvent(new Event('input',{bubbles:true}));toast('POD number scanned: '+code)}
 
 /* ---- routing ---- */
 const VIEWS=['scan','log','pod','setup'];
